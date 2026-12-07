@@ -1,15 +1,47 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client'
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { Prisma, PrismaClient } from '@prisma/client';
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-    // prisma 객체를 메모리 할당
-    async onModuleInit() {
-        await this.$connect()
-    }
+export class PrismaService
+  extends PrismaClient
+  implements OnModuleInit, OnModuleDestroy
+{
+  private readonly logger = new Logger(PrismaService.name);
 
-    // 메모리에서 해제
-    async onModuleDestroy() {
-        await this.$disconnect()
+  async onModuleInit() {
+    const maxAttempts = 5;
+    const retryDelay = 5000;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await this.$connect();
+        this.logger.log('Database connected successfully');
+        return;
+      } catch (error) {
+        const retryable =
+          error instanceof Prisma.PrismaClientInitializationError &&
+          (error.errorCode === 'P1001' || error.errorCode === 'P1002');
+
+        if (!retryable || attempt === maxAttempts) {
+          this.logger.error('Database connection failed');
+          throw error;
+        }
+
+        this.logger.warn(
+          `Database connection failed (${attempt}/${maxAttempts}). Retrying in 5 seconds...`,
+        );
+
+        await new Promise<void>((resolve) => setTimeout(resolve, retryDelay));
+      }
     }
+  }
+
+  async onModuleDestroy() {
+    await this.$disconnect();
+  }
 }

@@ -12,6 +12,7 @@ import { AisavedrecipeModule } from './module/aisavedrecipe/aisavedrecipe.module
 import { CommentModule } from './module/comment/comment.module';
 import { PostimageModule } from './module/postimage/postimage.module';
 import { BadgeModule } from './module/badge/badge.module';
+import { HealthModule } from './module/health/health.module';
 
 @Module({
   imports: [
@@ -26,7 +27,8 @@ import { BadgeModule } from './module/badge/badge.module';
     AisavedrecipeModule,
     CommentModule,
     PostimageModule,
-    BadgeModule
+    BadgeModule,
+    HealthModule
   ],
   controllers: [],
   providers: [],
