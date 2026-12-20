@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import OpenAI from 'openai';
 
+const RECOMMENDATION_MODEL_OPTIONS = {
+  model: 'gpt-6-luna',
+  reasoning_effort: 'none',
+  temperature: 0.3,
+} as const;
+
 @Injectable()
 export class OpenaiService {
   private openai = new OpenAI({
@@ -80,9 +86,8 @@ ${excludedRecipeText}
 `;
 
     const response = await this.openai.chat.completions.create({
-      model: 'gpt-4.1-mini',
+      ...RECOMMENDATION_MODEL_OPTIONS,
       messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3,
     });
 
     const content = response.choices[0].message.content;
@@ -117,9 +122,8 @@ ${steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 `;
 
     const response = await this.openai.chat.completions.create({
-      model: 'gpt-4.1-mini',
+      ...RECOMMENDATION_MODEL_OPTIONS,
       messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3, // 안정성 + 다양성 균형
     });
 
     const content = response.choices[0].message.content;
